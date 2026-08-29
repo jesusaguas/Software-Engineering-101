@@ -80,6 +80,14 @@ counts = defaultdict(int) # creates 0 for new keys, useful for counting
 counts["x"] += 1 # No need to check if "x" exists first
 print(dict(counts))  # {'x': 1}
 
+# 4. SET BASICS
+s = set()
+s.add(1)
+s.add(2)
+print(1 in s)  # True
+print(len(s))  # 2
+s.remove(1)
+print(s)  # {2}
 
 # 4. CLASSIC: TWO SUM (LeetCode 1)
 # Description: Given an array of integers and a target, return indices of the two numbers such that they add up to target.
@@ -110,7 +118,7 @@ print(is_anagram("rat", "car"))          # False
 def group_anagrams(strs):
     mp = defaultdict(list)
     for word in strs:
-        key = tuple(sorted(word))  # canonical signature
+        key = "".join(sorted(word))  # canonical signature
         mp[key].append(word)
     return list(mp.values())
 

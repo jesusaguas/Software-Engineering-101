@@ -39,35 +39,12 @@ t = number of substrings produced
 | Format string            | f"{x}"                  | O(n)        | Builds new formatted string                          |
 +--------------------------+-------------------------+-------------+------------------------------------------------------+
 
-IMPORTANT NOTES
----------------
-
-1. Python strings are IMMUTABLE
-   Every modification creates a new string object.
-
-2. Repeated concatenation is expensive
-
-   BAD (O(n^2)):
-       s = ""
-       for c in chars:
-           s += c
-
-   GOOD (O(n)):
-       parts = []
-       for c in chars:
-           parts.append(c)
-       s = "".join(parts)
-
-3. Slicing always creates a new string (copy).
-
-4. Many string methods return new strings rather than modifying the original.
-
 """
 
 # 1. STRING BASICS & THEORY
-# - Strings in Python are IMMUTABLE (cannot be modified in place)
-# - When you concatenate, a NEW string is created: O(n)
-# - Indexing and slicing are O(n) because they create new strings
+# - Strings in Python are IMMUTABLE (cannot be modified in place, every modification creates a new string object)
+# - When you concatenate (s+=c), a NEW string is created: O(n)
+# - Indexing and slicing are O(n) because they create new strings (copy)
 # - Use lists and ''.join() for efficient concatenation: O(n) instead of O(n²)
 
 s = "hello"
@@ -80,7 +57,9 @@ for char in s:
     result += char  # Creates new string each time
 
 # GOOD: O(n) using list + join
-result = ''.join([char for char in s])
+result = ''.join([char for char in s if char.isalpha()])
+result = ''.join(list(s))  # Also O(n)
+result = ''.join(s)  # Also O(n), uses string iterator
 
 # 2. STRING CREATION & CONVERSION
 s1 = "hello"
@@ -248,6 +227,8 @@ def longest_common_prefix(strs):
     return strs[0]
 
 # LeetCode 49: Group Anagrams
+## Description: Given an array of strings, return a list of groups of anagrams. 
+## An anagram is a word formed by rearranging the letters of another word, for example, "listen" and "silent" are anagrams.
 def group_anagrams(strs):
     anagram_map = {}
     for s in strs:
@@ -255,11 +236,11 @@ def group_anagrams(strs):
         if key not in anagram_map:
             anagram_map[key] = []
         anagram_map[key].append(s)
+        ## or anagram_map[key] = anagram_map.get(key, []).append(s)
     return list(anagram_map.values())
 
 # 11. PERFORMANCE TIPS
 # - Use ''.join() for concatenation instead of + : O(n) vs O(n²)
 # - Use Counter/dict for frequency: O(n) space, O(n) time
 # - String slicing creates new string: O(k) where k is slice length
-# - sorted() returns list: O(n log n)
 # - Use startswith/endswith instead of slicing for prefix/suffix

@@ -39,6 +39,7 @@ IMPORTANT NOTES
 2) Avoid list.pop(0) for large inputs: it is O(n).
 3) Queue is FIFO: First In, First Out.
 4) Use queue.Queue / SimpleQueue for multi-threading scenarios.
+5) Queues are implemented as a Doubly Linked List, meaning pointers to both the head and tail, and next/prev on each node.
 """
 
 # 1) QUEUE BASICS (DEQUE-BASED)
@@ -169,6 +170,8 @@ print(cq.rear())       # 4
 
 # 6) IMPLEMENT QUEUE USING TWO STACKS (LeetCode 232)
 # Description: Use two stacks to achieve FIFO order. Amortized O(1) per operation.
+## You achieve this by using one stack for enqueue (in_stack) and another for dequeue (out_stack).
+## When dequeueing, if the dequeue stack is empty, you pop all elements from the enqueue stack and push them onto the dequeue stack, reversing their order.
 class MyQueue:
     def __init__(self):
         self.in_stack = []
@@ -336,8 +339,7 @@ print(topological_sort_kahn(4, [(0, 1), (0, 2), (1, 3), (2, 3)]))  # [0,1,2,3] o
 # Description: Given an array of integers nums, and a sliding window of size k which is moving from the very left of the array to the very right. 
 # You can only see the k numbers in the window. Each time the sliding window moves right by one position.
 # Return an array of the maximum values in each sliding window position.
-
-def max_sliding_window(nums, k):
+def max_sliding_window(nums: List[int], k: int) -> List[int]:
     """
     Deque stores indices; values are kept in decreasing order.
     Front index is current window max.
@@ -349,21 +351,21 @@ def max_sliding_window(nums, k):
     ans = []
 
     for i, x in enumerate(nums):
-        # remove indices out of current window
+        # 1. Remove expired elements from the left
         while dq and dq[0] <= i - k:
             dq.popleft()
 
-        # maintain decreasing values
+        # 2. Maintain the monotonic decreasing property
         while dq and nums[dq[-1]] <= x:
             dq.pop()
 
         dq.append(i)
 
+        # 3. Append to results only after the first window is fully formed
         if i >= k - 1:
             ans.append(nums[dq[0]])
 
     return ans
-
 
 print(max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3,3,5,5,6,7]
 

@@ -182,7 +182,7 @@ def level_order(root):
 
 	return ans
 
-
+## Description: Given a binary tree, return the zigzag level order traversal of its nodes' values. (i.e., from left to right, then right to left for the next level and alternate between).
 def zigzag_level_order(root):
 	if not root:
 		return []
@@ -270,7 +270,7 @@ def diameter_of_binary_tree(root):
 
 def max_path_sum(root):
 	"""
-	Maximum path sum where path can start/end at any nodes.
+	Maximum path sum (values) where path can start/end at any nodes.
 	"""
 	best = float("-inf")
 
@@ -373,6 +373,7 @@ def is_valid_bst(root):
 	return dfs(root, float("-inf"), float("inf"))
 
 
+## Description: Given a binary search tree, find the kth smallest element in it.
 def kth_smallest(root, k):
 	stack = []
 	cur = root
@@ -425,6 +426,8 @@ def lca_bst(root, p, q):
 def build_tree_pre_in(preorder, inorder):
 	"""
 	Build binary tree from preorder + inorder traversals.
+	TRICKS: - preorder ALWAYS has the node first. But you don't know the size of either branch.
+	        - inorder ALWAYS has the left branch to the left of the node, and right branch right of the node. So now you know the size of each branch.
 	"""
 	if not preorder or not inorder or len(preorder) != len(inorder):
 		return None

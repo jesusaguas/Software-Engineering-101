@@ -68,6 +68,13 @@ priority = 5
 heappush(heap, (priority, my_object)) 
 priority, obj = heappop(heap)
 
+## !!! However, if two objects have the same priority, Python will try to compare the second element of the tuple (the object), which may raise a TypeError if they are not comparable. 
+# To avoid this, you can add a tie-breaker (like a unique sequence number) to ensure deterministic ordering.
+tie_breaker = itertools.count() # Generates 0, 1, 2, 3...
+
+# Format: (priority, tie_breaker, object)
+heappush(heap, (priority, next(tie_breaker), my_object))
+
 ## You can push tuples for multi-key sorting (e.g. by count, then value):
 heap = []
 for x in [5, 1, 9, 3]:
@@ -108,7 +115,7 @@ def kth_largest(nums, k):
 
 
 def top_k_largest(nums, k):
-    """Return k largest numbers in descending order."""
+    """Return k largest numbers in descending order. Built-in function"""
     return nlargest(k, nums)
 
 def top_k_largestV2(nums, k):
@@ -252,6 +259,8 @@ print(top_k_frequent_suboptimal([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
 # 9) GREEDY + HEAP: CONNECT ROPES WITH MIN COST
 def min_cost_to_connect_ropes(ropes):
     """
+    Description: Given lengths of ropes, connect them into one rope with minimum cost. Cost to connect two ropes is sum of their lengths.
+    Example: [4, 3, 2, 6] -> connect 2+3=5, then 4+5=9, then 6+9=15. Total cost = 5+9+15=29.
     Each step connects two smallest ropes.
     Total: O(n log n).
     """
@@ -268,8 +277,8 @@ def min_cost_to_connect_ropes(ropes):
         heappush(heap, s)
     return total
 
-
 print(min_cost_to_connect_ropes([4, 3, 2, 6]))  # 29
+
 
 # 10) DIJKSTRA (SHORTEST PATH, NON-NEGATIVE WEIGHTS)
 def dijkstra(n, graph, src):
@@ -303,8 +312,10 @@ graph = [
 ]
 print(dijkstra(4, graph, 0))  # [0, 3, 1, 4]
 
+
 # 11) TWO-HEAP PATTERN: MEDIAN OF DATA STREAM
-## Description: Design a class that maintains the median of a stream of numbers. Use two heaps to keep track of the lower and upper halves of the data.
+## Description: Design a class that maintains the median of a stream of numbers. 
+## Solution: Use two heaps to keep track of the lower and upper halves of the data.
 class MedianFinder:
     """
     low  (max-heap via negatives): smaller half
@@ -338,7 +349,6 @@ for x in [1, 2, 3, 4]:
     print(mf.find_median())
 
 # 12) INTERVIEW TEMPLATES
-
 def heap_sort_ascending(nums):
     """
     Heap sort (using extra heap in Python): O(n log n), O(n) extra.
@@ -360,12 +370,12 @@ def k_closest_points(points, k):
     """
     heap = []
     for (x, y) in points:
-        d = - math.sqrt(x**2+y**2)
+        d = - math.sqrt(x**2+y**2) # No need to sqrt, but for clarity we do it here. Could also use d = -(x*x + y*y)
 
-        if len(heap) == k:
-            heapq.heappushpop(heap, (d, (x,y)))
-        else:
+        if len(heap) < k:
             heapq.heappush(heap, (d, (x,y)))
+        elif d > heap[0][0]:  # closer than current farthest
+            heapq.heapreplace(heap, (d, (x,y)))
 
     return [(x, y) for (d, (x,y)) in heap]
 

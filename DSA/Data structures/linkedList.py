@@ -46,25 +46,36 @@ SENIOR INTERVIEW NOTES
 # 1) NODE DEFINITIONS
 # ------------------------------------------------------------------------------
 
-
 @dataclass
 class ListNode:
 	value: int
 	next: Optional["ListNode"] = None
 
-
-@dataclass
+@dataclass ## --> Careful implements default print method(__repr__) which causes circular dependency.
 class DoublyListNode:
 	value: int
 	prev: Optional["DoublyListNode"] = None
 	next: Optional["DoublyListNode"] = None
 
+@dataclass
+class LinkedList:
+	head: Optional["ListNode"] = None
+
+## Instead this is safer.
+class Node:
+    def __init__(self, val):
+        self.val = val
+        self.next = None
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
 
 # ------------------------------------------------------------------------------
 # 2) HELPER UTILITIES (BUILD / PRINT)
 # ------------------------------------------------------------------------------
 
-
+## List -> LinkedList
 def build_singly(values: Iterable[int]) -> Optional[ListNode]:
 	dummy = ListNode(0)
 	cur = dummy
@@ -73,7 +84,7 @@ def build_singly(values: Iterable[int]) -> Optional[ListNode]:
 		cur = cur.next
 	return dummy.next
 
-
+## LinkedList -> List
 def to_list(head: Optional[ListNode]) -> list[int]:
 	out: list[int] = []
 	cur = head
@@ -82,7 +93,7 @@ def to_list(head: Optional[ListNode]) -> list[int]:
 		cur = cur.next
 	return out
 
-
+## Print LinkedList
 def print_list(head: Optional[ListNode]) -> None:
 	vals = to_list(head)
 	print(" -> ".join(map(str, vals)) if vals else "EMPTY")
@@ -206,8 +217,8 @@ def cycle_start(head: Optional[ListNode]) -> Optional[ListNode]:
 	else: ## In Python, the else block on a while loop runs only if the loop finishes without hitting a break.
 		return None
 
-    ## At this point, slow and fast have met inside the cycle. 
-	# To find the start of the cycle we reset one pointer to the head and move both pointers at the same speed. 
+	## At this point, slow and fast have met inside the cycle.
+	# To find the start of the cycle we reset one pointer to the head and move both pointers at the same speed.
 	# They will meet at the start of the cycle.
 	p1, p2 = head, slow
 	while p1 != p2:
@@ -220,19 +231,24 @@ def cycle_start(head: Optional[ListNode]) -> Optional[ListNode]:
 def merge_two_sorted(
 	l1: Optional[ListNode], l2: Optional[ListNode]
 ) -> Optional[ListNode]:
-	dummy = ListNode(0)
-	tail = dummy
+	# 1. Create a dummy node to avoid empty list edge cases
+	dummy = ListNode()
+	curr = dummy
 
+	# 2. Pick the smaller value and move the pointers
 	while l1 and l2:
 		if l1.value <= l2.value:
-			tail.next = l1
+			curr.next = l1
 			l1 = l1.next
 		else:
-			tail.next = l2
+			curr.next = l2
 			l2 = l2.next
-		tail = tail.next
+		curr = curr.next
 
-	tail.next = l1 if l1 else l2
+	# 3. Attach whatever is left over (No loops needed!)
+	curr.next = l1 if l1 else l2
+
+	# 4. Return the real head (everything after the dummy node)
 	return dummy.next
 
 
@@ -244,6 +260,7 @@ def remove_nth_from_end(head: Optional[ListNode], n: int) -> Optional[ListNode]:
 
 	for _ in range(n):
 		if fast.next is None:
+			## If n is larger than length, return head unchanged
 			return head
 		fast = fast.next
 

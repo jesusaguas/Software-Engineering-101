@@ -56,7 +56,7 @@ print(len(arr))    # O(1)
 # 2. CREATION PATTERNS
 arr_zeros = [0] * 5
 arr_range = list(range(5))
-arr_squares = [i * i for i in range(6)] # list comprehension for transformation
+arr_squares = [i * i for i in range(6)] # list comprehension for transformation. Output: [0, 1, 4, 9, 16, 25]
 filtered = [x for x in arr if x % 2 == 0]  # [0, 2, 4]
 arr_copy = arr_range.copy()         # shallow copy
 arr_from_iter = list(map(int, ["1", "2", "3"]))
@@ -70,8 +70,9 @@ nums.pop()            # remove last, O(1)
 nums.pop(0)           # remove first, O(n)
 del nums[1:3]         # remove slice, O(n)
 
-# 4. SLICING AND COPYING
+# 4. SLICING AND COPYING (creates new list as a shallow copy, meaning inner objects are shared)
 arr = [0, 1, 2, 3, 4, 5]
+print(arr[:])     # [0, 1, 2, 3, 4, 5] - full copy
 print(arr[1:4])   # [1, 2, 3]
 print(arr[:3])    # [0, 1, 2]
 print(arr[3:])    # [3, 4, 5]
@@ -104,10 +105,21 @@ print(arr.count(1))           # frequency
 print(arr.index(5))           # first index of value
 
 # 6. SORTING NOTES
-# Timsort is stable, so equal elements preserve original order.
+## sorted() returns a new sorted list, while list.sort() sorts in-place.
 items = [(2, "b"), (1, "x"), (2, "a")]
-items.sort(key=lambda x: x[0])
+
+## NOTE: This is NOT the same as items.sort(), which would break ties using the next element! Instead this keeps the original order of ties (stable sort).
+items.sort(key=lambda x: x[0]) 
 print(items)  # [(1, 'x'), (2, 'b'), (2, 'a')]
+
+items.sort(key=lambda x: x[1])
+print(items)  # [(2, 'a'), (2, 'b'), (1, 'x')]
+
+## Stable sort with reverse=True preserves the existing order of ties.
+## Since (2, 'a') is currently before (2, 'b'), they stay in that order.
+items.sort(key=lambda x: x[0], reverse=True)
+print(items)  # [(2, 'a'), (2, 'b'), (1, 'x')]
+
 
 # 7. SEARCHING
 arr = [2, 4, 6, 8, 10]
@@ -134,7 +146,6 @@ def range_sum(prefix, left_idx, right_idx):
     # Sum of nums[left_idx:right_idx + 1]
     return prefix[right_idx + 1] - prefix[left_idx]
 
-
 nums = [1, 2, 3, 4, 5]
 prefix = build_prefix_sum(nums)
 print(prefix)  # [0, 1, 3, 6, 10, 15]
@@ -142,6 +153,7 @@ print(range_sum(prefix, 1, 3))  # 2 + 3 + 4 = 9
 
 
 # 9. TWO POINTERS (SORTED INPUT)
+## Description: Given a sorted array and a target, return indices of the two numbers such that they add up to target.
 def two_sum_sorted(nums, target):
     left, right = 0, len(nums) - 1
     while left < right:
@@ -156,6 +168,7 @@ def two_sum_sorted(nums, target):
 
 
 # 10. SLIDING WINDOW (FIXED SIZE)
+# Description: Given an array and a window size k, find the maximum sum of any contiguous subarray of size k.
 def max_subarray_sum_k(nums, k):
     if k <= 0 or k > len(nums):
         return 0
@@ -167,10 +180,26 @@ def max_subarray_sum_k(nums, k):
         best = max(best, window_sum)
     return best
 
+# 10. SLIDING WINDOW (DYNAMIC SIZE)
+def max_subarray_sum_dynamic(nums, k):
+    left = 0
+    window_sum = 0
+    best = float('-inf')
+    
+    for right in range(len(nums)):
+        window_sum += nums[right]
+        
+        while window_sum > k and left <= right:
+            window_sum -= nums[left]
+            left += 1
+        
+        best = max(best, window_sum)
+    
+    return best if best != float('-inf') else 0
 
 # 11. KADANE'S ALGORITHM - MAX SUBARRAY SUM IN O(N)
 def max_subarray_sum(nums):
-    best = nums[0]
+    best = nums[0] ## or best = float('-inf') and change the loop to start from 0
     cur = nums[0]
     for i in range(1, len(nums)):
         cur = max(nums[i], cur + nums[i])
@@ -190,6 +219,30 @@ def binary_search(nums, target):
         else:
             right = mid - 1
     return -1
+
+def find_first_failure(builds):
+    left, right = 0, len(builds) - 1
+    
+    # Notice we use strictly <, not <=. 
+    # We want the loop to stop exactly when left and right point to the same item.
+    while left < right:
+        mid = (left + right) // 2
+        
+        if builds[mid] == False:
+            # We found a failure! 
+            # It might be the first one, or the first one might be further left.
+            # We move our right boundary to mid (NOT mid - 1, we can't discard mid).
+            right = mid
+            
+        else:
+            # The build succeeded (True).
+            # The first failure MUST be somewhere strictly to the right of mid.
+            # We can safely discard mid.
+            left = mid + 1
+            
+    # When the loop finishes, left == right.
+    # They both point to the exact boundary (the first False).
+    return left
 
 
 # 13. 2D ARRAYS (MATRICES)
@@ -227,7 +280,6 @@ def remove_element(nums, val):
             nums[write] = nums[read]
             write += 1
     return write  # new length of array without val
-
 
 
 # 16. PRACTICAL INTERVIEW PROBLEMS
@@ -403,6 +455,28 @@ def spiral_order(matrix):
             left += 1
             
     return result
+
+# LeetCode 875: Koko Eating Bananas
+## Description: There are n piles of bananas, the i-th pile has piles[i] bananas. 
+## The guards have gone and will come back in h hours. Koko can decide her bananas-per-hour eating speed of k. 
+## Each hour, she chooses some pile of bananas and eats k bananas from that pile.
+## If the pile has less than k bananas, she eats all of them instead and will not eat any more bananas during that hour.
+## Return the minimum integer k such that Koko can eat all the bananas within h hours.
+def min_eating_speed(piles, h):
+    def can_eat_all(speed):
+        hours = 0
+        for pile in piles:
+            hours += (pile + speed - 1) // speed  # ceil division
+        return hours <= h
+
+    left, right = 1, max(piles)
+    while left < right:
+        mid = (left + right) // 2
+        if can_eat_all(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left
 
 
 
