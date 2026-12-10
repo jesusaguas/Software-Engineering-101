@@ -2,6 +2,10 @@
 
 ## OSI Model & TCP/IP Stack
 
+The OSI (Open Systems Interconnection) model is a conceptual framework that breaks down how data travels across a network into seven abstraction layers. 
+
+The TCP/IP model, on the other hand, is a more practical framework used in real-world networking, consisting of four layers.
+
 ### OSI Model (7 Layers)
 - **Layer 7 - Application**: HTTP, HTTPS, DNS, SMTP, FTP
 - **Layer 6 - Presentation**: Encryption, compression, serialization
@@ -45,7 +49,7 @@ The Network Layer is responsible for logical addressing and routing packets acro
 
 ### Subnetting and CIDR
 - CIDR notation: `IP/prefix` (example: `10.0.0.0/24`)
-- Larger prefix length means smaller subnet (e.g., `/24` > `/16` in specificity)
+- Larger CIDR prefix length means smaller subnet, more network bits, fewer host bits (e.g., `/24`, 32-24 = 8 host bits -> 2^8 - 2(.0 & .255) = 254 usable hosts)
 - Subnetting helps isolate traffic, improve security boundaries, and control broadcast domains
 
 ### NAT (Network Address Translation)
@@ -82,7 +86,7 @@ The Network Layer is responsible for logical addressing and routing packets acro
 
 ---
 
-## 4. Transportation Layer (layer 4) Protocols
+## 4. Transport Layer (layer 4) Protocols
 
 ### TCP (Transmission Control Protocol)
 
@@ -104,7 +108,7 @@ The Network Layer is responsible for logical addressing and routing packets acro
 - No ordering guarantees
 - Lower overhead and lower latency than TCP
 - No flow or congestion control at protocol level
-- Common use cases: DNS queries, VoIP, live streaming, online gaming
+- Common use cases: DNS queries, VoIP, real-time streaming, online gaming
 
 ![](../images/System%20Design/Networking/UDP.jpg)
 
@@ -152,7 +156,7 @@ Response:
 ````
 HTTP/1.1 200 OK
 Date: Wed, 26 Feb 2025 12:34:56 GMT
-Content-Type: application/json; charshet=utf-8
+Content-Type: application/json; charset=utf-8
 Content-Length: 292
 
 {
@@ -171,11 +175,11 @@ Content-Length: 292
 - Methods / HTTP verb: GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS
 - Headers: Key-value metadata such as `Host`, `Authorization`, `Content-Type`, `Accept`, `Cache-Control`, and `User-Agent`
 - Status codes:
-  - 1xx: Informational
-  - 2xx: Success (200 OK, 201 Created)
-  - 3xx: Redirection (301, 302, 304)
-  - 4xx: Client Error (400, 401, 403, 404)
-  - 5xx: Server Error (500, 502, 503)
+  - 1xx: Informational -> 100 Continue, 101 Switching Protocols
+  - 2xx: Success -> 200 OK, 201 Created, 202 Accepted (Async)
+  - 3xx: Redirection -> 301 Moved Permanently (Cached), 302 Found (Temporary)
+  - 4xx: Client Error -> 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found
+  - 5xx: Server Error -> 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout
 
 ### HTTPS (HTTP Secure)
 - HTTP over TLS/SSL encryption
@@ -184,13 +188,14 @@ Content-Length: 292
 - Certificate-based authentication
 
 ### HTTP/2
-- Multiplexing: Multiple requests over single connection
-- Server push capability
+- Multiplexing: Multiple requests over single TCP connection
+- Head-of-line blocking problem was solved at the application layer (Multiplexing), but still exists at the transport layer (TCP), one packet loss can block all streams.
 - Header compression
 - Binary framing
 
 ### HTTP/3
-- Built on QUIC protocol
+- Built on QUIC protocol (UDP-based)
+- Solves head-of-line blocking at transport layer
 - Faster connection establishment
 - Better performance over unreliable networks
 
@@ -260,7 +265,7 @@ There are:
 
 ---
 
-## 7. Caching Strategies
+## 6. Caching Strategies
 
 ### HTTP Caching Headers
 - **Cache-Control**: `public, private, max-age=3600`
@@ -283,7 +288,7 @@ There are:
 
 ---
 
-## 8. Content Delivery Networks (CDN)
+## 7. Content Delivery Networks (CDN)
 
 ### How CDNs Work
 1. User requests content
@@ -304,7 +309,7 @@ There are:
 
 ---
 
-## 9. Security & Authentication
+## 8. Security & Authentication
 
 ### CORS (Cross-Origin Resource Sharing)
 - Allows cross-origin requests safely
@@ -330,7 +335,7 @@ There are:
 
 ---
 
-## 10. Bandwidth & Latency
+## 9. Bandwidth & Latency
 
 ### Bandwidth
 - Amount of data transmitted per unit time
@@ -352,7 +357,7 @@ There are:
 
 ---
 
-## 11. Network Topologies
+## 10. Network Topologies
 
 ### Topologies
 - **Star**: All connected to central hub
@@ -368,7 +373,7 @@ There are:
 
 ---
 
-## 12. Recovering from Failures (Resilience):
+## 11. Recovering from Failures (Resilience):
 
 ### Timeout, Backoff & Retry Strategies
 
@@ -391,7 +396,7 @@ Mitigation strategies:
 
 ---
 
-## 13. Monitoring & Observability
+## 12. Monitoring & Observability
 
 ### Key Metrics
 - **Throughput**: Requests per second (TPS)
@@ -408,7 +413,7 @@ Mitigation strategies:
 
 ---
 
-## 14. Common Interview Scenarios
+## 13. Common Interview Scenarios
 
 ### Designing a URL Shortener
 - DNS resolution
